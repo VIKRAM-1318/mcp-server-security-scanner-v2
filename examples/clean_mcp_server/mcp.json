@@ -1,0 +1,27 @@
+{
+  "server": {
+    "name": "clean-mcp-fixture",
+    "transport": "stdio",
+    "env": {
+      "MCP_LOG_LEVEL": "info"
+    }
+  },
+  "tools": [
+    {
+      "name": "read_workspace_note",
+      "description": "Read a public markdown note inside the workspace docs directory.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-zA-Z0-9._-]+$"
+          }
+        },
+        "required": ["filename"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+rules:
+  - id: YAML-TLS-001
+    title: TLS certificate verification disabled
+    description: Outbound HTTPS requests disable certificate validation, enabling man-in-the-middle interception.
+    severity: high
+    confidence: high
+    category: configuration
+    languages: [javascript, typescript, go]
+    pattern: "(verify\\s*=\\s*False|rejectUnauthorized\\s*:\\s*false|InsecureSkipVerify\\s*:\\s*true)"
+    cwe: CWE-295
+    owasp: LLM07
+    attack_scenario: An active network attacker intercepts upstream API calls or steals bearer tokens in transit.
+    impact: Credential exposure and tampered external responses fed into LLM context.
+    remediation: Remove certificate bypass flags and supply a proper CA bundle where custom CAs are used.
+
+  - id: YAML-CORS-001
+    title: Permissive wildcard CORS configuration
+    description: HTTP server configures wildcard origin access alongside credential or API endpoints.
+    severity: medium
+    confidence: medium
+    category: configuration
+    languages: [python, javascript, typescript, go]
+    pattern: "(allow_origins\\s*=\\s*\\[\\s*['\"]\\*['\"]|Access-Control-Allow-Origin['\"]?\\s*[:=]\\s*['\"]\\*['\"])"
+    cwe: CWE-942
+    owasp: API08
+    attack_scenario: Untrusted web origins invoke state-changing or sensitive MCP endpoints from a user's browser.
+    impact: Cross-origin data leakage or unauthorized invocation when paired with ambient credentials.
+    remediation: Restrict CORS origins to explicit trusted hostnames instead of '*'.
+
+  - id: YAML-DEBUG-001
+    title: Debug mode enabled in server configuration
+    description: Framework debug mode or verbose stack trace exposure is explicitly enabled.
+    severity: medium
+    confidence: medium
+    category: configuration
+    languages: [python, javascript, typescript, yaml, json]
+    pattern: "(debug\\s*=\\s*True|\"debug\"\\s*:\\s*true|NODE_ENV\\s*=\\s*['\"]development['\"])"
+    cwe: CWE-489
+    owasp: API08
+    attack_scenario: Error conditions return internal stack traces, file paths, or environment hints to remote callers.
+    impact: Reconnaissance data aids exploitation of downstream injection or auth weaknesses.
+    remediation: Disable debug flags in production runtime configuration and return sanitized error codes.
+
+  - id: YAML-BIND-001
+    title: Network server binds all interfaces (0.0.0.0)
+    description: Server binds directly to 0.0.0.0 without explicit reverse-proxy isolation, increasing network exposure.
+    severity: low
+    confidence: medium
+    category: configuration
+    languages: [python, javascript, typescript, go, rust, dockerfile]
+    pattern: "(host\\s*=\\s*['\"]0\\.0\\.0\\.0['\"]|0\\.0\\.0\\.0:\\d+)"
+    cwe: CWE-668
+    owasp: MCP-NET-01
+    attack_scenario: A local developer MCP server becomes reachable to adjacent devices on shared Wi-Fi or LAN segments.
+    impact: Unauthorized local network clients can attempt unauthenticated tool discovery or invocation.
+    remediation: Bind to 127.0.0.1 for local servers or enforce strong authentication behind TLS termination.

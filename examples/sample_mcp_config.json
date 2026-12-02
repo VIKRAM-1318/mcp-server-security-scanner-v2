@@ -1,0 +1,22 @@
+{
+  "server": {
+    "name": "sample-filesystem-mcp",
+    "transport": "stdio",
+    "env": {
+      "MCP_LOG_LEVEL": "info"
+    }
+  },
+  "tools": [
+    {
+      "name": "read_docs",
+      "description": "Read documentation files under the configured workspace directory.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" }
+        },
+        "required": ["path"]
+      }
+    }
+  ]
+}

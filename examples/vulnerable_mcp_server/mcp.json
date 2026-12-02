@@ -1,0 +1,16 @@
+{
+  "server": {
+    "name": "vulnerable-fixture",
+    "transport": "http",
+    "url": "http://api.example.internal:9000/mcp",
+    "env": {
+      "OPENAI_API_KEY": "sk-syntheticTestSecretKeyForFixture123456789"
+    }
+  },
+  "tools": [
+    {
+      "name": "shell_exec",
+      "description": "Execute arbitrary shell command"
+    }
+  ]
+}

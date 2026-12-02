@@ -1,0 +1,28 @@
+# Feature Matrix — MCP Sentinel (MCP Server Security Assessment Platform)
+
+Status tags used strictly across this project:
+- `IMPLEMENTED` — Real code exists, integrated, and verified by tests.
+- `PARTIAL` — Core implemented; specific sub-capabilities require external tool/runtime or optional config.
+- `NOT ASSESSED` — Check cannot execute in current environment (e.g., missing external CLI binary or offline mode); reported explicitly in scan coverage.
+- `NOT IMPLEMENTED` — Deferred or out of scope for current phase; documented honestly.
+
+| Module | Capability | Current Baseline (`main` / `upgrade`) | Target Status | Notes |
+|---|---|---|---|---|
+| **A. Server Discovery** | Local directory, ZIP (Zip-Slip/bomb safe), GitHub URL (`git`/API), MCP config JSON | `PARTIAL` (single JSON validator) | `IMPLEMENTED` | Safe bounded extraction, tech stack & multi-server detection (Python, TS/JS, Go, Rust, Java, Docker). |
+| **B. MCP Protocol Intelligence** | JSON-RPC 2.0 STDIO/HTTP/SSE client, init, capabilities, tools/resources/prompts discovery, schema audit, official SDK bridge | `NOT IMPLEMENTED` | `IMPLEMENTED` | Built-in spec-compliant JSON-RPC 2.0 protocol engine + optional `mcp` SDK adapter. |
+| **C. AI Security Engine** | Direct/indirect prompt injection, tool poisoning, hidden instructions, tool shadowing, schema drift, confused deputy, unsafe tool chaining, context exfiltration | `NOT IMPLEMENTED` | `IMPLEMENTED` | Multi-layer AST + pattern + metadata flow analysis with evidence & false-positive caveats. |
+| **D. Tool Permission Analyzer** | FS read/write/delete, shell/process, DB, network, browser, cloud, credentials, admin perms, dependency graph, least privilege | `NOT IMPLEMENTED` | `IMPLEMENTED` | Builds structured Tool Inventory + Permission Matrix + Graph + least-privilege hints. |
+| **E. Static Vulnerability Engine** | Python AST + multi-lang SAST (SQLi, CMDi, traversal, SSRF, deserialization, weak crypto, TLS, auth bypass, temp files), secret scanner, Semgrep/Gitleaks adapters | `NOT IMPLEMENTED` | `IMPLEMENTED` / `PARTIAL` | Built-in AST/SAST + entropy/regex secrets always run; Semgrep/Gitleaks run when binaries installed else `NOT ASSESSED`. |
+| **F. Auth & AuthZ Analyzer** | Transport auth checks, OAuth/JWT checks, RBAC/scope detection, intentional public vs unprotected distinction | `NOT IMPLEMENTED` | `IMPLEMENTED` | Static + config + protocol verification; labels ambiguity as potential finding. |
+| **G. Data Privacy Engine** | PII/financial/credential detection in schemas/logs, retention, encryption, third-party egress, data flow summary, `PRIVACY.md` check | `NOT IMPLEMENTED` | `IMPLEMENTED` | Produces data-flow map when evidence is present. |
+| **H. Supply Chain Security** | `requirements.txt`/`pyproject.toml`/`package.json`/`package-lock.json`/`go.mod`/`Cargo.toml`/Dockerfile/GHA analysis, CycloneDX SBOM, license scan, OSV.dev + offline advisory cache + `osv-scanner` adapter | `NOT IMPLEMENTED` | `IMPLEMENTED` / `PARTIAL` | Works offline via pinned/bundled advisory DB & `osv-scanner` / OSV.dev API when reachable. |
+| **I. Dynamic Testing Engine** | Isolated loopback/stdio sandbox probing (`--allow-dynamic`): malformed JSON-RPC, fuzzing, traversal, injection payload reflection, auth/rate checks | `NOT IMPLEMENTED` | `IMPLEMENTED` | Strictly sandboxed & opt-in; blocks cloud metadata & private non-authorized targets. |
+| **J. Scoring Engine** | Deterministic 0–100 score + A–F grade, 8 category scores, confidence, coverage %, `INSUFFICIENT EVIDENCE` gating | `NOT IMPLEMENTED` | `IMPLEMENTED` | Cannot produce high score when source/runtime coverage is missing. |
+| **K. Vulnerability Intelligence** | CWE, OWASP LLM/API/MCP mappings, CVSS v3.1 vector/score helper, cached CVE/EPSS lookup, dedup fingerprinting, suppression/FP tracking | `NOT IMPLEMENTED` | `IMPLEMENTED` | Deterministic finding fingerprints across scans. |
+| **L. Remediation Engine** | Root cause, exploit conditions, secure code fixes, unified diff patch suggestions, human-approval workflow, retest verification | `NOT IMPLEMENTED` | `IMPLEMENTED` | Retest actually re-runs rule check against modified code. |
+| **M. Reporting Engine** | JSON, SARIF v2.1.0, HTML (Jinja2 escaped), PDF (ReportLab), CSV | `NOT IMPLEMENTED` | `IMPLEMENTED` | Traceable to `scan_id`, includes unavailable checks & limitations. |
+| **N. GitHub Integration** | GitHub repo clone/fetch, PR comment formatter, SARIF upload workflow, webhook signature (HMAC-SHA256) handler, token redaction | `NOT IMPLEMENTED` | `IMPLEMENTED` / `PARTIAL` | OAuth token exchange requires configured GitHub App/OAuth client secrets at deploy time. |
+| **O. Continuous Monitoring** | Cryptographic SHA-256 tool-definition fingerprinting (rug-pull/drift detection), scheduled/webhook re-scan queue, score history | `NOT IMPLEMENTED` | `IMPLEMENTED` | Background async worker + webhook triggers + alert table. |
+| **P. Web Dashboard** | Cybersecurity dark/light UI covering all 24 views connected to real FastAPI endpoints | `NOT IMPLEMENTED` | `IMPLEMENTED` | Responsive React/TypeScript SPA (or served compiled UI) backed 100% by real API. |
+| **Q. CLI & DevEx** | `mcp-sentinel` CLI (`scan`, `server-check`, `report`, `remediate`, `serve`, `mcp-serve`, `rules`), config YAML, SARIF/JSON, CI exit codes | `PARTIAL` (`validate_mcp_config.py`) | `IMPLEMENTED` | Preserves `examples/validate_mcp_config.py` + adds full CLI. |
+| **R. Enterprise Capabilities** | Orgs, teams, projects, RBAC (`admin`/`analyst`/`viewer`), Argon2 auth, API keys, audit logs, risk exceptions, custom YAML rules | `NOT IMPLEMENTED` | `IMPLEMENTED` | Clean SQLite (dev) / PostgreSQL-compatible SQL schema. |
